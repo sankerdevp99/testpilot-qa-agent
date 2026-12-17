@@ -1,0 +1,130 @@
+{
+ "mode": "single_shot",
+ "run": 2,
+ "wall_s": 109.3,
+ "usage": {
+  "calls": 1,
+  "input_tokens": 3178,
+  "output_tokens": 23115,
+  "latency_s": 107.1,
+  "cost_usd": 0.0891,
+  "retries": 0,
+  "cache_hits": 0
+ },
+ "rounds": [],
+ "restores": 0,
+ "final": {
+  "tests": 52,
+  "valid": 51,
+  "invalid": 1,
+  "broken_files": 0,
+  "validity": 0.9808,
+  "failing_on_buggy": 8,
+  "true_alarms": 7,
+  "alarm_precision": 0.875,
+  "bugs_detected": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6"
+  ],
+  "n_bugs_detected": 6,
+  "detecting_tests": {
+   "B1": [
+    "test_all.py::test_ac3_2_bulk_discount_qty_50_qualifies",
+    "test_all.py::test_ac3_3_shipping_threshold_uses_amount_after_discount"
+   ],
+   "B2": [
+    "test_all.py::test_ac3_2_bulk_discount_qty_50_qualifies",
+    "test_all.py::test_ac3_3_shipping_threshold_uses_amount_after_discount"
+   ],
+   "B3": [
+    "test_all.py::test_ac4_3_allocate_express_partial_false_backorders_without_reserving"
+   ],
+   "B4": [
+    "test_all.py::test_ac4_5_reallocate_backordered_order_reserves_outstanding_qty",
+    "test_all.py::test_ac5_2_cancel_releases_reservations"
+   ],
+   "B5": [
+    "test_all.py::test_ac8_2_return_within_30_days_boundary"
+   ],
+   "B6": [
+    "test_all.py::test_ac1_3_qty_must_be_int_gte_1"
+   ]
+  },
+  "line_cov": 0.9686,
+  "branch_cov": 0.9423,
+  "valid_nodeids": [
+   "test_all.py::test_ac1_1_create_order_returns_new_status_and_sequential_ids",
+   "test_all.py::test_ac1_1_rejected_request_does_not_consume_id",
+   "test_all.py::test_ac1_2_merge_duplicate_skus_and_preserve_order",
+   "test_all.py::test_ac1_3_bool_qty_rejected",
+   "test_all.py::test_ac1_3_qty_must_be_int_gte_1",
+   "test_all.py::test_ac1_4_empty_lines_raises_validation_error",
+   "test_all.py::test_ac1_4_exactly_20_distinct_skus_allowed",
+   "test_all.py::test_ac1_4_more_than_20_distinct_skus_raises_validation_error",
+   "test_all.py::test_ac1_4_sku_not_in_catalog_raises_validation_error",
+   "test_all.py::test_ac1_5_customer_id_stripped",
+   "test_all.py::test_ac1_5_empty_customer_id_raises_validation_error",
+   "test_all.py::test_ac1_6_invalid_priority_raises_validation_error",
+   "test_all.py::test_ac1_6_valid_priorities",
+   "test_all.py::test_ac1_7_create_order_does_not_reserve_stock",
+   "test_all.py::test_ac1_7_on_hand_and_available_catalog_sku_missing_from_stock",
+   "test_all.py::test_ac1_7_on_hand_and_available_unknown_sku_raises_validation",
+   "test_all.py::test_ac2_1_get_order_returns_created_order",
+   "test_all.py::test_ac2_2_all_methods_raise_not_found_for_unknown_order",
+   "test_all.py::test_ac2_2_get_order_unknown_id_raises_not_found",
+   "test_all.py::test_ac3_1_quote_subtotal_calculation",
+   "test_all.py::test_ac3_2_bulk_discount_qty_49_no_discount",
+   "test_all.py::test_ac3_2_bulk_discount_qty_50_qualifies",
+   "test_all.py::test_ac3_3_shipping_free_at_500_after_discount",
+   "test_all.py::test_ac3_3_shipping_threshold_uses_amount_after_discount",
+   "test_all.py::test_ac3_4_express_shipping_surcharge",
+   "test_all.py::test_ac3_4_express_shipping_surcharge_when_free_shipping",
+   "test_all.py::test_ac3_5_total_calculation_and_rounding",
+   "test_all.py::test_ac3_6_quote_does_not_mutate_order_or_stock",
+   "test_all.py::test_ac4_1_allocate_allowed_only_for_new_and_backordered",
+   "test_all.py::test_ac4_2_allocate_full_stock_reserves_all_and_updates_status",
+   "test_all.py::test_ac4_3_allocate_express_partial_false_backorders_without_reserving",
+   "test_all.py::test_ac4_3_allocate_partial_false_insufficient_stock_backorders",
+   "test_all.py::test_ac4_4_allocate_partial_true_reserves_available_units",
+   "test_all.py::test_ac4_5_reallocate_backordered_order_reserves_outstanding_qty",
+   "test_all.py::test_ac4_6_line_reserved_reflects_reserved_units",
+   "test_all.py::test_ac5_1_cancel_new_allocated_and_backordered_orders",
+   "test_all.py::test_ac5_2_cancel_releases_reservations",
+   "test_all.py::test_ac5_3_cancel_shipped_or_cancelled_raises_invalid_state",
+   "test_all.py::test_ac6_1_ship_allowed_only_for_allocated_orders",
+   "test_all.py::test_ac6_2_ship_reduces_on_hand_releases_reservations_sets_shipped_on",
+   "test_all.py::test_ac7_1_pick_list_allowed_only_for_allocated_orders",
+   "test_all.py::test_ac8_1_return_items_allowed_only_for_shipped_orders",
+   "test_all.py::test_ac8_2_return_date_before_shipped_on_raises_validation_error",
+   "test_all.py::test_ac8_2_return_within_30_days_boundary",
+   "test_all.py::test_ac8_3_multiple_partial_returns_allowed",
+   "test_all.py::test_ac8_3_return_invalid_qty_raises_validation_error",
+   "test_all.py::test_ac8_3_return_sku_not_on_order_raises_validation_error",
+   "test_all.py::test_ac8_4_returned_units_restock_on_hand_and_available",
+   "test_all.py::test_ac8_5_return_refund_with_bulk_discount",
+   "test_all.py::test_ac8_5_return_refund_without_bulk_discount",
+   "test_all.py::test_ac8_6_check_order_of_precedence"
+  ],
+  "mutants": 142,
+  "killed": 130,
+  "mutation_score": 0.9155,
+  "survivors": [
+   30,
+   57,
+   58,
+   70,
+   86,
+   96,
+   119,
+   124,
+   125,
+   126,
+   128,
+   141
+  ]
+ }
+}

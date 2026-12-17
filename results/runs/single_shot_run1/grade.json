@@ -1,0 +1,117 @@
+{
+ "mode": "single_shot",
+ "run": 1,
+ "wall_s": 61.8,
+ "usage": {
+  "calls": 1,
+  "input_tokens": 3178,
+  "output_tokens": 18980,
+  "latency_s": 58.8,
+  "cost_usd": 0.0736,
+  "retries": 0,
+  "cache_hits": 0
+ },
+ "rounds": [],
+ "restores": 0,
+ "final": {
+  "tests": 38,
+  "valid": 37,
+  "invalid": 1,
+  "broken_files": 0,
+  "validity": 0.9737,
+  "failing_on_buggy": 8,
+  "true_alarms": 7,
+  "alarm_precision": 0.875,
+  "bugs_detected": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6"
+  ],
+  "n_bugs_detected": 6,
+  "detecting_tests": {
+   "B1": [
+    "test_all.py::test_ac3_2_bulk_discount_boundary_49_vs_50_units",
+    "test_all.py::test_ac3_3_shipping_free_threshold_boundary_499_99_vs_500"
+   ],
+   "B2": [
+    "test_all.py::test_ac3_3_shipping_free_threshold_boundary_499_99_vs_500"
+   ],
+   "B3": [
+    "test_all.py::test_ac4_3_allocate_allow_partial_false_insufficient_stock_backorders_nothing_reserved"
+   ],
+   "B4": [
+    "test_all.py::test_ac4_5_reallocate_backordered_reserves_outstanding_only",
+    "test_all.py::test_ac5_2_cancel_releases_reservations_and_resets_line_reserved"
+   ],
+   "B5": [
+    "test_all.py::test_ac8_2_return_window_30_days_boundary_and_earlier_date"
+   ],
+   "B6": [
+    "test_all.py::test_ac1_3_qty_must_be_int_gte_1_and_bool_rejected"
+   ]
+  },
+  "line_cov": 0.9686,
+  "branch_cov": 0.9423,
+  "valid_nodeids": [
+   "test_all.py::test_ac1_1_create_order_returns_new_status_and_sequential_ids",
+   "test_all.py::test_ac1_1_rejected_request_does_not_use_up_an_id",
+   "test_all.py::test_ac1_2_lines_merged_and_order_preserved_and_price_copied",
+   "test_all.py::test_ac1_3_qty_must_be_int_gte_1_and_bool_rejected",
+   "test_all.py::test_ac1_4_uncataloged_sku_empty_lines_and_max_20_skus",
+   "test_all.py::test_ac1_5_customer_id_validation_and_stripping",
+   "test_all.py::test_ac1_6_priority_validation",
+   "test_all.py::test_ac1_7_create_order_does_not_reserve_stock",
+   "test_all.py::test_ac2_1_get_order_returns_created_order",
+   "test_all.py::test_ac2_2_unknown_order_id_raises_not_found_error_across_all_methods",
+   "test_all.py::test_ac3_1_quote_subtotal_calculation",
+   "test_all.py::test_ac3_2_bulk_discount_boundary_49_vs_50_units",
+   "test_all.py::test_ac3_3_shipping_free_threshold_boundary_499_99_vs_500",
+   "test_all.py::test_ac3_4_express_shipping_surcharge",
+   "test_all.py::test_ac3_5_quote_total_rounding_and_dict_keys",
+   "test_all.py::test_ac3_6_quote_allowed_in_any_status_and_read_only",
+   "test_all.py::test_ac4_1_allocate_allowed_only_in_new_or_backordered_status",
+   "test_all.py::test_ac4_2_allocate_full_coverage_reserves_stock_and_status_allocated",
+   "test_all.py::test_ac4_3_allocate_allow_partial_false_insufficient_stock_backorders_nothing_reserved",
+   "test_all.py::test_ac4_4_allocate_allow_partial_true_reserves_available_and_backorders",
+   "test_all.py::test_ac4_5_reallocate_backordered_reserves_outstanding_only",
+   "test_all.py::test_ac4_6_line_reserved_reflects_reservation",
+   "test_all.py::test_ac5_1_cancel_allowed_for_new_allocated_backordered",
+   "test_all.py::test_ac5_2_cancel_releases_reservations_and_resets_line_reserved",
+   "test_all.py::test_ac5_3_cancel_shipped_or_cancelled_raises_invalid_state_error",
+   "test_all.py::test_ac6_1_ship_allowed_only_for_allocated_status",
+   "test_all.py::test_ac6_2_ship_reduces_on_hand_releases_reservations_sets_shipped_on",
+   "test_all.py::test_ac7_1_pick_list_allowed_only_for_allocated_status",
+   "test_all.py::test_ac8_1_return_items_allowed_only_for_shipped_status",
+   "test_all.py::test_ac8_2_return_window_30_days_boundary_and_earlier_date",
+   "test_all.py::test_ac8_3_return_sku_and_qty_validation",
+   "test_all.py::test_ac8_4_return_restocks_on_hand_and_available",
+   "test_all.py::test_ac8_5_return_refund_calculation_with_and_without_bulk_discount",
+   "test_all.py::test_ac8_6_return_check_order_precedence",
+   "test_all.py::test_error_hierarchy",
+   "test_all.py::test_stock_terms_missing_from_stock_dict_returns_zero",
+   "test_all.py::test_stock_terms_unknown_sku_raises_validation_error"
+  ],
+  "mutants": 142,
+  "killed": 128,
+  "mutation_score": 0.9014,
+  "survivors": [
+   30,
+   57,
+   58,
+   70,
+   86,
+   96,
+   119,
+   124,
+   125,
+   126,
+   128,
+   138,
+   139,
+   141
+  ]
+ }
+}

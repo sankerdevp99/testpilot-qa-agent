@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+.coverage
+out/
+results/llm_cache/
+results/eval_log.txt

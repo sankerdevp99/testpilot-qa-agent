@@ -1,0 +1,17 @@
+{
+ "mode": "single_shot",
+ "plan": [],
+ "rounds": [],
+ "verdicts": {},
+ "verdict_log": [],
+ "frozen": {},
+ "restores": 0,
+ "bug_reports": [],
+ "final_result": {
+  "tests": 52,
+  "passed": 44,
+  "failed": 8,
+  "file_errors": 0,
+  "timed_out": false
+ }
+}

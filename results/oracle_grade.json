@@ -1,0 +1,109 @@
+{
+ "tests": 50,
+ "valid": 50,
+ "invalid": 0,
+ "broken_files": 0,
+ "validity": 1.0,
+ "failing_on_buggy": 7,
+ "true_alarms": 7,
+ "alarm_precision": 1.0,
+ "bugs_detected": [
+  "B1",
+  "B2",
+  "B3",
+  "B4",
+  "B5",
+  "B6"
+ ],
+ "n_bugs_detected": 6,
+ "detecting_tests": {
+  "B1": [
+   "test_oracle.py::test_ac3_2_bulk_discount_boundary[50-12.5]"
+  ],
+  "B2": [
+   "test_oracle.py::test_ac3_3_free_shipping_uses_discounted_amount"
+  ],
+  "B3": [
+   "test_oracle.py::test_ac4_3_no_partial_reserves_nothing[EXPRESS]"
+  ],
+  "B4": [
+   "test_oracle.py::test_ac4_4_partial_and_ac4_5_reallocation",
+   "test_oracle.py::test_ac5_2_cancel_allocated_releases_stock"
+  ],
+  "B5": [
+   "test_oracle.py::test_ac8_2_return_window[30-True]"
+  ],
+  "B6": [
+   "test_oracle.py::test_ac1_3_bad_quantities_rejected[0]"
+  ]
+ },
+ "line_cov": 1.0,
+ "branch_cov": 1.0,
+ "valid_nodeids": [
+  "test_oracle.py::test_ac1_1_new_order_and_sequential_ids",
+  "test_oracle.py::test_ac1_2_duplicate_skus_merged_in_first_seen_order",
+  "test_oracle.py::test_ac1_3_bad_quantities_rejected[-1]",
+  "test_oracle.py::test_ac1_3_bad_quantities_rejected[0]",
+  "test_oracle.py::test_ac1_3_bad_quantities_rejected[1.5]",
+  "test_oracle.py::test_ac1_3_bad_quantities_rejected[2]",
+  "test_oracle.py::test_ac1_3_bad_quantities_rejected[True]",
+  "test_oracle.py::test_ac1_4_line_count_limits",
+  "test_oracle.py::test_ac1_5_customer_required[   ]",
+  "test_oracle.py::test_ac1_5_customer_required[None]",
+  "test_oracle.py::test_ac1_5_customer_required[]",
+  "test_oracle.py::test_ac1_5_customer_stripped",
+  "test_oracle.py::test_ac1_6_priority_validated",
+  "test_oracle.py::test_ac1_7_create_reserves_nothing",
+  "test_oracle.py::test_ac2_1_get_order",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>0]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>1]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>2]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>3]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>4]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>5]",
+  "test_oracle.py::test_ac2_2_unknown_order[<lambda>6]",
+  "test_oracle.py::test_ac3_1_subtotal_and_standard_shipping",
+  "test_oracle.py::test_ac3_2_bulk_discount_boundary[49-0.0]",
+  "test_oracle.py::test_ac3_2_bulk_discount_boundary[50-12.5]",
+  "test_oracle.py::test_ac3_2_bulk_discount_boundary[51-12.75]",
+  "test_oracle.py::test_ac3_3_exactly_500_ships_free",
+  "test_oracle.py::test_ac3_3_free_shipping_uses_discounted_amount",
+  "test_oracle.py::test_ac3_4_express_surcharge",
+  "test_oracle.py::test_ac3_6_quote_any_status_no_side_effects",
+  "test_oracle.py::test_ac4_1_cannot_allocate_twice",
+  "test_oracle.py::test_ac4_2_full_allocation",
+  "test_oracle.py::test_ac4_3_no_partial_reserves_nothing[EXPRESS]",
+  "test_oracle.py::test_ac4_3_no_partial_reserves_nothing[STANDARD]",
+  "test_oracle.py::test_ac4_4_partial_and_ac4_5_reallocation",
+  "test_oracle.py::test_ac5_2_cancel_allocated_releases_stock",
+  "test_oracle.py::test_ac5_2_cancel_partial_backorder_releases_stock",
+  "test_oracle.py::test_ac5_3_cannot_cancel_twice_or_shipped",
+  "test_oracle.py::test_ac6_1_ship_requires_allocated",
+  "test_oracle.py::test_ac6_2_ship_moves_stock",
+  "test_oracle.py::test_ac7_1_pick_list_requires_allocated",
+  "test_oracle.py::test_ac7_2_pick_list_sorted",
+  "test_oracle.py::test_ac8_1_return_requires_shipped",
+  "test_oracle.py::test_ac8_2_return_before_ship_date",
+  "test_oracle.py::test_ac8_2_return_window[0-True]",
+  "test_oracle.py::test_ac8_2_return_window[30-True]",
+  "test_oracle.py::test_ac8_2_return_window[31-False]",
+  "test_oracle.py::test_ac8_3_quantity_limits_and_ac8_4_restock",
+  "test_oracle.py::test_ac8_5_bulk_refund",
+  "test_oracle.py::test_stock_unknown_sku"
+ ],
+ "mutants": 142,
+ "killed": 132,
+ "mutation_score": 0.9296,
+ "survivors": [
+  70,
+  115,
+  119,
+  124,
+  125,
+  126,
+  128,
+  129,
+  135,
+  141
+ ]
+}

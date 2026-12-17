@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testpilot"
+version = "1.0.0"
+description = "TestPilot: autonomous QA agent (Planner -> Writer -> Executor -> Critic) that writes, runs and triages pytest suites"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+  "google-genai>=1.30",
+  "pytest>=8",
+  "coverage>=7",
+]
+
+[project.optional-dependencies]
+dev = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"testpilot.targets.orders" = ["stories.md", "oracle_suite/*.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

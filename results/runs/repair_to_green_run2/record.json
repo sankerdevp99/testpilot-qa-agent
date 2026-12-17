@@ -1,0 +1,428 @@
+{
+ "mode": "repair_to_green",
+ "plan": [
+  {
+   "id": "TC-1-01",
+   "story": "US1",
+   "ac": "AC1.1",
+   "type": "positive",
+   "title": "Create order with standard parameters returns NEW order with sequential ID",
+   "steps": "1. Initialize OrderService with catalog [Product('SKU1', 'Item 1', 10.0, 'Z1', 'A1')]. 2. Call create_order('CUST1', [('SKU1', 2)], priority='STANDARD'). 3. Call create_order('CUST2', [('SKU1', 1)]).",
+   "expected": "First call returns Order(order_id='ORD-0001', customer_id='CUST1', lines=[OrderLine('SKU1', 2, 10.0)], priority='STANDARD', status='NEW'). Second call returns Order with order_id='ORD-0002'."
+  },
+  {
+   "id": "TC-1-02",
+   "story": "US1",
+   "ac": "AC1.1",
+   "type": "state",
+   "title": "Rejected order creation request does not consume order ID sequence",
+   "steps": "1. Call create_order('CUST1', [('SKU1', 2)]). 2. Call create_order('CUST2', [('INVALID_SKU', 1)]) expecting ValidationError. 3. Call create_order('CUST3', [('SKU1', 1)]).",
+   "expected": "First order receives 'ORD-0001'. Rejected second request raises ValidationError. Third order receives 'ORD-0002'."
+  },
+  {
+   "id": "TC-1-03",
+   "story": "US1",
+   "ac": "AC1.2",
+   "type": "positive",
+   "title": "Duplicate SKUs in creation lines are merged in order of first appearance with catalog prices",
+   "steps": "1. Catalog: SKU1 ($10.0), SKU2 ($20.0). 2. Call create_order('CUST1', [('SKU1', 2), ('SKU2', 5), ('SKU1', 3)]).",
+   "expected": "Order lines list contains exactly 2 lines: [OrderLine('SKU1', 5, 10.0), OrderLine('SKU2', 5, 20.0)]."
+  },
+  {
+   "id": "TC-1-04",
+   "story": "US1",
+   "ac": "AC1.3",
+   "type": "boundary",
+   "title": "Line quantity of exactly 1 is accepted",
+   "steps": "Call create_order('CUST1', [('SKU1', 1)]).",
+   "expected": "Order created successfully with line quantity 1."
+  },
+  {
+   "id": "TC-1-05",
+   "story": "US1",
+   "ac": "AC1.3",
+   "type": "negative",
+   "title": "Invalid line quantities (0, negative, float, boolean) raise ValidationError",
+   "steps": "Test create_order with qty=0, qty=-5, qty=2.5, qty=True, and qty=False.",
+   "expected": "Every call raises ValidationError."
+  },
+  {
+   "id": "TC-1-06",
+   "story": "US1",
+   "ac": "AC1.4",
+   "type": "boundary",
+   "title": "Order creation with exactly 20 distinct SKUs succeeds",
+   "steps": "1. Catalog contains SKUs S01 to S20. 2. Call create_order('CUST1', [(S01, 1), ..., (S20, 1)]).",
+   "expected": "Order created with status 'NEW' containing 20 lines."
+  },
+  {
+   "id": "TC-1-07",
+   "story": "US1",
+   "ac": "AC1.4",
+   "type": "negative",
+   "title": "Empty lines list, unknown SKU, or 21 distinct SKUs raise ValidationError",
+   "steps": "1. Call create_order('CUST1', []). 2. Call create_order('CUST1', [('UNKNOWN_SKU', 1)]). 3. Call create_order('CUST1', [(S01, 1), ..., (S21, 1)]).",
+   "expected": "Each call raises ValidationError."
+  },
+  {
+   "id": "TC-1-08",
+   "story": "US1",
+   "ac": "AC1.5",
+   "type": "boundary",
+   "title": "Customer ID with leading/trailing whitespace is stripped when stored",
+   "steps": "Call create_order('  CUST-100  ', [('SKU1', 1)]).",
+   "expected": "Returned order has customer_id equal to 'CUST-100'."
+  },
+  {
+   "id": "TC-1-09",
+   "story": "US1",
+   "ac": "AC1.5",
+   "type": "negative",
+   "title": "Empty or whitespace-only customer ID raises ValidationError",
+   "steps": "1. Call create_order('', [('SKU1', 1)]). 2. Call create_order('   ', [('SKU1', 1)]).",
+   "expected": "Both calls raise ValidationError."
+  },
+  {
+   "id": "TC-1-10",
+   "story": "US1",
+   "ac": "AC1.6",
+   "type": "positive",
+   "title": "Priority STANDARD and EXPRESS are accepted",
+   "steps": "1. Call create_order('C1', [('SKU1', 1)], priority='STANDARD'). 2. Call create_order('C1', [('SKU1', 1)], priority='EXPRESS').",
+   "expected": "First order has priority 'STANDARD', second has priority 'EXPRESS'."
+  },
+  {
+   "id": "TC-1-11",
+   "story": "US1",
+   "ac": "AC1.6",
+   "type": "negative",
+   "title": "Invalid priority string raises ValidationError",
+   "steps": "Call create_order('C1', [('SKU1', 1)], priority='OVERNIGHT').",
+   "expected": "Raises ValidationError."
+  },
+  {
+   "id": "TC-1-12",
+   "story": "US1",
+   "ac": "AC1.7",
+   "type": "state",
+   "title": "Creating an order does not reserve or alter stock levels",
+   "steps": "1. Initial stock: SKU1 on_hand=10. Check on_hand('SKU1') and available('SKU1'). 2. Call create_order('C1', [('SKU1', 5)]). 3. Check on_hand('SKU1') and available('SKU1').",
+   "expected": "on_hand('SKU1') remains 10, available('SKU1') remains 10."
+  },
+  {
+   "id": "TC-2-01",
+   "story": "US2",
+   "ac": "AC2.1",
+   "type": "positive",
+   "title": "get_order returns order matching creation properties",
+   "steps": "1. Create order ORD-0001 with customer 'C1', lines [('SKU1', 2)], priority 'EXPRESS'. 2. Call get_order('ORD-0001').",
+   "expected": "Returns Order with order_id='ORD-0001', customer_id='C1', status='NEW', priority='EXPRESS', lines matching creation."
+  },
+  {
+   "id": "TC-2-02",
+   "story": "US2",
+   "ac": "AC2.2",
+   "type": "negative",
+   "title": "Non-existent order_id raises NotFoundError across all relevant methods",
+   "steps": "Call get_order, quote, allocate, cancel, ship, pick_list, return_items with order_id='ORD-9999'.",
+   "expected": "Every call raises NotFoundError."
+  },
+  {
+   "id": "TC-3-01",
+   "story": "US3",
+   "ac": "AC3.1",
+   "type": "positive",
+   "title": "Quote returns correct subtotal calculation",
+   "steps": "1. Catalog: SKU1 $10.0, SKU2 $20.0. 2. Create order with SKU1 qty 2, SKU2 qty 3. 3. Call quote(order_id).",
+   "expected": "Returns dict with subtotal=80.00, discount=0.00, shipping=9.99, total=89.99."
+  },
+  {
+   "id": "TC-3-02",
+   "story": "US3",
+   "ac": "AC3.2",
+   "type": "boundary",
+   "title": "Bulk discount boundary at line quantity 49 (no discount) vs 50 (10% discount)",
+   "steps": "1. Catalog: SKU1 $10.0. 2. Create Order A with SKU1 qty 49. Call quote(Order A). 3. Create Order B with SKU1 qty 50. Call quote(Order B).",
+   "expected": "Order A: subtotal=490.00, discount=0.00. Order B: subtotal=500.00, discount=50.00."
+  },
+  {
+   "id": "TC-3-03",
+   "story": "US3",
+   "ac": "AC3.3",
+   "type": "boundary",
+   "title": "Free standard shipping threshold boundary at post-discount subtotal 499.99 vs 500.00",
+   "steps": "1. Catalog: SKU1 $1.0. 2. Order A: subtotal - discount = 499.99 (Standard). Call quote(Order A). 3. Order B: subtotal - discount = 500.00 (Standard). Call quote(Order B).",
+   "expected": "Order A shipping=9.99 (total=509.98). Order B shipping=0.00 (total=500.00)."
+  },
+  {
+   "id": "TC-3-04",
+   "story": "US3",
+   "ac": "AC3.4",
+   "type": "positive",
+   "title": "EXPRESS priority shipping surcharge applied under standard and free shipping conditions",
+   "steps": "1. Create Order A (EXPRESS, net subtotal 100.00). Call quote(Order A). 2. Create Order B (EXPRESS, net subtotal 500.00). Call quote(Order B).",
+   "expected": "Order A shipping=24.99 (9.99 + 15.00). Order B shipping=15.00 (0.00 + 15.00)."
+  },
+  {
+   "id": "TC-3-05",
+   "story": "US3",
+   "ac": "AC3.5",
+   "type": "positive",
+   "title": "Quote amounts are correctly rounded to 2 decimal places",
+   "steps": "1. Catalog: SKU1 $12.33. 2. Create order with SKU1 qty 50 (10% discount). 3. Call quote(order_id).",
+   "expected": "subtotal=616.50, discount=61.65, net=554.85, shipping=0.00, total=554.85. All float values in dict rounded to 2 decimal places."
+  },
+  {
+   "id": "TC-3-06",
+   "story": "US3",
+   "ac": "AC3.6",
+   "type": "state",
+   "title": "Quote can be requested in any status without mutating order or stock",
+   "steps": "1. Create order, allocate, ship. 2. Call quote at each stage (NEW, ALLOCATED, SHIPPED).",
+   "expected": "Quote returns identical calculation dict at each stage without altering stock or order state."
+  },
+  {
+   "id": "TC-4-01",
+   "story": "US4",
+   "ac": "AC4.1",
+   "type": "negative",
+   "title": "Allocating an order in ALLOCATED, SHIPPED, or CANCELLED status raises InvalidStateError",
+   "steps": "1. Allocate an order to make it ALLOCATED. Call allocate again. 2. Ship an order, call allocate. 3. Cancel an order, call allocate.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-4-02",
+   "story": "US4",
+   "ac": "AC4.2",
+   "type": "positive",
+   "title": "Full allocation when available stock covers all lines transitions status to ALLOCATED",
+   "steps": "1. Stock: SKU1 on_hand=10, available=10. 2. Order lines: SKU1 qty 4. 3. Call allocate(order_id).",
+   "expected": "Order status becomes 'ALLOCATED'. available('SKU1') drops to 6. on_hand('SKU1') remains 10."
+  },
+  {
+   "id": "TC-4-03",
+   "story": "US4",
+   "ac": "AC4.3",
+   "type": "negative",
+   "title": "Full allocation fails when any line lacks stock, leaving zero reserved and setting BACKORDERED status",
+   "steps": "1. Stock: SKU1 available=10, SKU2 available=2. 2. Order lines: SKU1 qty 5, SKU2 qty 3 (EXPRESS priority). 3. Call allocate(order_id, allow_partial=False).",
+   "expected": "Status becomes 'BACKORDERED'. Line 1 reserved=0, Line 2 reserved=0. available('SKU1') remains 10, available('SKU2') remains 2."
+  },
+  {
+   "id": "TC-4-04",
+   "story": "US4",
+   "ac": "AC4.4",
+   "type": "boundary",
+   "title": "Partial allocation with allow_partial=True reserves min(available, outstanding)",
+   "steps": "1. Stock: SKU1 available=10, SKU2 available=2. 2. Order lines: SKU1 qty 5, SKU2 qty 5. 3. Call allocate(order_id, allow_partial=True).",
+   "expected": "Status becomes 'BACKORDERED'. SKU1 reserved=5 (available drops to 5). SKU2 reserved=2 (available drops to 0)."
+  },
+  {
+   "id": "TC-4-05",
+   "story": "US4",
+   "ac": "AC4.5",
+   "type": "state",
+   "title": "Re-allocating a BACKORDERED order reserves only outstanding quantity until fully allocated",
+   "steps": "1. Order requires SKU1 qty 10. Stock available=4. 2. Call allocate(order_id, allow_partial=True) -> status BACKORDERED, reserved=4, outstanding=6. 3. Restock SKU1 (+6). 4. Call allocate(order_id).",
+   "expected": "Second allocation reserves remaining 6 units. Status becomes 'ALLOCATED', total reserved=10, available drops by 6."
+  },
+  {
+   "id": "TC-4-06",
+   "story": "US4",
+   "ac": "AC4.6",
+   "type": "positive",
+   "title": "line.reserved accurately reflects reserved units per order line",
+   "steps": "1. Allocate order with partial coverage. 2. Inspect line.reserved for each order line.",
+   "expected": "Each OrderLine object in order.lines has reserved set equal to exact units reserved for that SKU."
+  },
+  {
+   "id": "TC-5-01",
+   "story": "US5",
+   "ac": "AC5.1",
+   "type": "positive",
+   "title": "Cancel order from NEW, ALLOCATED, or BACKORDERED status transitions status to CANCELLED",
+   "steps": "1. Create Order 1 (NEW), Order 2 (ALLOCATED), Order 3 (BACKORDERED). 2. Call cancel on each order.",
+   "expected": "All three orders transition to status 'CANCELLED'."
+  },
+  {
+   "id": "TC-5-02",
+   "story": "US5",
+   "ac": "AC5.2",
+   "type": "state",
+   "title": "Cancelling an order releases all stock reservations and resets line reserved to 0",
+   "steps": "1. Stock SKU1 available=10. Allocate order with SKU1 qty 4 -> available=6, line.reserved=4. 2. Call cancel(order_id).",
+   "expected": "Status becomes 'CANCELLED'. line.reserved becomes 0. available('SKU1') rises back to 10. on_hand('SKU1') remains unchanged."
+  },
+  {
+   "id": "TC-5-03",
+   "story": "US5",
+   "ac": "AC5.3",
+   "type": "negative",
+   "title": "Cancelling a SHIPPED or already CANCELLED order raises InvalidStateError",
+   "steps": "1. Ship Order 1, call cancel(Order 1). 2. Cancel Order 2, call cancel(Order 2) again.",
+   "expected": "Both calls raise InvalidStateError."
+  },
+  {
+   "id": "TC-6-01",
+   "story": "US6",
+   "ac": "AC6.1",
+   "type": "negative",
+   "title": "Shipping an order in NEW, BACKORDERED, SHIPPED, or CANCELLED status raises InvalidStateError",
+   "steps": "Test ship(order_id, date.today()) on orders in NEW, BACKORDERED, SHIPPED, and CANCELLED statuses.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-6-02",
+   "story": "US6",
+   "ac": "AC6.2",
+   "type": "state",
+   "title": "Shipping ALLOCATED order decreases on_hand, clears reservations, leaves available unchanged",
+   "steps": "1. Stock: on_hand=10, available=10. Allocate order qty 6 -> on_hand=10, available=4, reserved=6. 2. Call ship(order_id, date(2023, 10, 1)).",
+   "expected": "Status becomes 'SHIPPED', shipped_on=date(2023, 10, 1), line.reserved=0. on_hand drops to 4. available remains 4."
+  },
+  {
+   "id": "TC-7-01",
+   "story": "US7",
+   "ac": "AC7.1",
+   "type": "negative",
+   "title": "Calling pick_list on non-ALLOCATED order raises InvalidStateError",
+   "steps": "Test pick_list(order_id) on orders in status NEW, BACKORDERED, SHIPPED, CANCELLED.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-7-02",
+   "story": "US7",
+   "ac": "AC7.2",
+   "type": "positive",
+   "title": "pick_list returns dictionary rows sorted by catalog zone then bin",
+   "steps": "1. Catalog: SKU1 (Zone 'B', Bin '02'), SKU2 (Zone 'A', Bin '10'), SKU3 (Zone 'A', Bin '01'). 2. Allocate order containing SKU1, SKU2, SKU3. 3. Call pick_list(order_id).",
+   "expected": "Returns list of dicts ordered: [SKU3 (Zone A, Bin 01), SKU2 (Zone A, Bin 10), SKU1 (Zone B, Bin 02)]. Each dict contains keys 'sku', 'zone', 'bin', 'qty'."
+  },
+  {
+   "id": "TC-8-01",
+   "story": "US8",
+   "ac": "AC8.1",
+   "type": "negative",
+   "title": "return_items on non-SHIPPED order raises InvalidStateError",
+   "steps": "Test return_items(order_id, 'SKU1', 1, date.today()) on orders in NEW, ALLOCATED, BACKORDERED, CANCELLED status.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-8-02",
+   "story": "US8",
+   "ac": "AC8.2",
+   "type": "boundary",
+   "title": "Return date window boundaries: day 30 allowed, day 31 rejected, date prior to shipped_on rejected",
+   "steps": "1. Order shipped on 2023-10-01. 2. Call return_items with return_date=2023-09-30 (before ship date). 3. Call return_items with return_date=2023-10-31 (day 30). 4. Call return_items with return_date=2023-11-01 (day 31).",
+   "expected": "Step 2 raises ValidationError. Step 3 succeeds. Step 4 raises InvalidStateError."
+  },
+  {
+   "id": "TC-8-03",
+   "story": "US8",
+   "ac": "AC8.3",
+   "type": "negative",
+   "title": "return_items validation: unknown order SKU, qty < 1, non-int qty, and qty exceeding remaining shipped units raise ValidationError",
+   "steps": "1. Shipped order has SKU1 (qty 5). 2. Test return_items with SKU='SKU_NOT_ON_ORDER'. 3. Test return_items with qty=0, qty=-1, qty=1.5. 4. Test return_items with qty=6.",
+   "expected": "Every call raises ValidationError."
+  },
+  {
+   "id": "TC-8-04",
+   "story": "US8",
+   "ac": "AC8.4",
+   "type": "state",
+   "title": "Returned items increase both on_hand and available inventory levels",
+   "steps": "1. Initial stock post-ship: SKU1 on_hand=4, available=4. 2. Call return_items(order_id, 'SKU1', 2, valid_date).",
+   "expected": "on_hand('SKU1') increases to 6, available('SKU1') increases to 6."
+  },
+  {
+   "id": "TC-8-05",
+   "story": "US8",
+   "ac": "AC8.5",
+   "type": "positive",
+   "title": "Refund calculation applies 10% discount if original order line qty >= 50 and ignores shipping",
+   "steps": "1. Order shipped with line SKU1 (qty 50, price $10.0, net line price $9.0/unit) and shipping paid. 2. Call return_items(order_id, 'SKU1', 5, valid_date).",
+   "expected": "Returns refund amount of 45.00 (5 * $10.0 * 0.90). Shipping is not included in refund."
+  },
+  {
+   "id": "TC-8-06",
+   "story": "US8",
+   "ac": "AC8.6",
+   "type": "negative",
+   "title": "return_items strict check order precedence: status > dates > SKU > quantity",
+   "steps": "1. Call return_items on NEW order with invalid date, bad SKU, bad qty -> expect InvalidStateError. 2. Call on SHIPPED order with return_date < shipped_on, bad SKU, bad qty -> expect ValidationError (date check). 3. Call on SHIPPED order with valid date, bad SKU, bad qty -> expect ValidationError (SKU check).",
+   "expected": "Step 1 fails with InvalidStateError (status check first). Step 2 fails with ValidationError on date. Step 3 fails with ValidationError on SKU."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "tests": 77,
+   "passed": 69,
+   "failed": 8,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [
+    "test_us1.py",
+    "test_us3.py",
+    "test_us4.py",
+    "test_us5.py",
+    "test_us8.py"
+   ],
+   "critic_calls": 0
+  },
+  {
+   "round": 1,
+   "tests": 172,
+   "passed": 154,
+   "failed": 18,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [
+    "test_us1.py",
+    "test_us4.py",
+    "test_us5.py",
+    "test_us8.py"
+   ],
+   "critic_calls": 0
+  },
+  {
+   "round": 2,
+   "tests": 173,
+   "passed": 168,
+   "failed": 5,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [
+    "test_us4.py",
+    "test_us5.py",
+    "test_us8.py"
+   ],
+   "critic_calls": 0
+  },
+  {
+   "round": 3,
+   "tests": 175,
+   "passed": 165,
+   "failed": 10,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [],
+   "critic_calls": 0
+  }
+ ],
+ "verdicts": {},
+ "verdict_log": [],
+ "frozen": {},
+ "restores": 0,
+ "bug_reports": [],
+ "final_result": {
+  "round": 3,
+  "tests": 175,
+  "passed": 165,
+  "failed": 10,
+  "file_errors": 0,
+  "timed_out": false,
+  "repaired": [],
+  "critic_calls": 0
+ }
+}

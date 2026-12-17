@@ -1,0 +1,664 @@
+{
+ "mode": "testpilot",
+ "plan": [
+  {
+   "id": "TC-1-01",
+   "story": "US1",
+   "ac": "AC1.1",
+   "type": "positive",
+   "title": "Create order with standard parameters returns NEW order with sequential ID",
+   "steps": "1. Initialize OrderService with catalog [Product('SKU1', 'Item 1', 10.0, 'Z1', 'A1')]. 2. Call create_order('CUST1', [('SKU1', 2)], priority='STANDARD'). 3. Call create_order('CUST2', [('SKU1', 1)]).",
+   "expected": "First call returns Order(order_id='ORD-0001', customer_id='CUST1', lines=[OrderLine('SKU1', 2, 10.0)], priority='STANDARD', status='NEW'). Second call returns Order with order_id='ORD-0002'."
+  },
+  {
+   "id": "TC-1-02",
+   "story": "US1",
+   "ac": "AC1.1",
+   "type": "state",
+   "title": "Rejected order creation request does not consume order ID sequence",
+   "steps": "1. Call create_order('CUST1', [('SKU1', 2)]). 2. Call create_order('CUST2', [('INVALID_SKU', 1)]) expecting ValidationError. 3. Call create_order('CUST3', [('SKU1', 1)]).",
+   "expected": "First order receives 'ORD-0001'. Rejected second request raises ValidationError. Third order receives 'ORD-0002'."
+  },
+  {
+   "id": "TC-1-03",
+   "story": "US1",
+   "ac": "AC1.2",
+   "type": "positive",
+   "title": "Duplicate SKUs in creation lines are merged in order of first appearance with catalog prices",
+   "steps": "1. Catalog: SKU1 ($10.0), SKU2 ($20.0). 2. Call create_order('CUST1', [('SKU1', 2), ('SKU2', 5), ('SKU1', 3)]).",
+   "expected": "Order lines list contains exactly 2 lines: [OrderLine('SKU1', 5, 10.0), OrderLine('SKU2', 5, 20.0)]."
+  },
+  {
+   "id": "TC-1-04",
+   "story": "US1",
+   "ac": "AC1.3",
+   "type": "boundary",
+   "title": "Line quantity of exactly 1 is accepted",
+   "steps": "Call create_order('CUST1', [('SKU1', 1)]).",
+   "expected": "Order created successfully with line quantity 1."
+  },
+  {
+   "id": "TC-1-05",
+   "story": "US1",
+   "ac": "AC1.3",
+   "type": "negative",
+   "title": "Invalid line quantities (0, negative, float, boolean) raise ValidationError",
+   "steps": "Test create_order with qty=0, qty=-5, qty=2.5, qty=True, and qty=False.",
+   "expected": "Every call raises ValidationError."
+  },
+  {
+   "id": "TC-1-06",
+   "story": "US1",
+   "ac": "AC1.4",
+   "type": "boundary",
+   "title": "Order creation with exactly 20 distinct SKUs succeeds",
+   "steps": "1. Catalog contains SKUs S01 to S20. 2. Call create_order('CUST1', [(S01, 1), ..., (S20, 1)]).",
+   "expected": "Order created with status 'NEW' containing 20 lines."
+  },
+  {
+   "id": "TC-1-07",
+   "story": "US1",
+   "ac": "AC1.4",
+   "type": "negative",
+   "title": "Empty lines list, unknown SKU, or 21 distinct SKUs raise ValidationError",
+   "steps": "1. Call create_order('CUST1', []). 2. Call create_order('CUST1', [('UNKNOWN_SKU', 1)]). 3. Call create_order('CUST1', [(S01, 1), ..., (S21, 1)]).",
+   "expected": "Each call raises ValidationError."
+  },
+  {
+   "id": "TC-1-08",
+   "story": "US1",
+   "ac": "AC1.5",
+   "type": "boundary",
+   "title": "Customer ID with leading/trailing whitespace is stripped when stored",
+   "steps": "Call create_order('  CUST-100  ', [('SKU1', 1)]).",
+   "expected": "Returned order has customer_id equal to 'CUST-100'."
+  },
+  {
+   "id": "TC-1-09",
+   "story": "US1",
+   "ac": "AC1.5",
+   "type": "negative",
+   "title": "Empty or whitespace-only customer ID raises ValidationError",
+   "steps": "1. Call create_order('', [('SKU1', 1)]). 2. Call create_order('   ', [('SKU1', 1)]).",
+   "expected": "Both calls raise ValidationError."
+  },
+  {
+   "id": "TC-1-10",
+   "story": "US1",
+   "ac": "AC1.6",
+   "type": "positive",
+   "title": "Priority STANDARD and EXPRESS are accepted",
+   "steps": "1. Call create_order('C1', [('SKU1', 1)], priority='STANDARD'). 2. Call create_order('C1', [('SKU1', 1)], priority='EXPRESS').",
+   "expected": "First order has priority 'STANDARD', second has priority 'EXPRESS'."
+  },
+  {
+   "id": "TC-1-11",
+   "story": "US1",
+   "ac": "AC1.6",
+   "type": "negative",
+   "title": "Invalid priority string raises ValidationError",
+   "steps": "Call create_order('C1', [('SKU1', 1)], priority='OVERNIGHT').",
+   "expected": "Raises ValidationError."
+  },
+  {
+   "id": "TC-1-12",
+   "story": "US1",
+   "ac": "AC1.7",
+   "type": "state",
+   "title": "Creating an order does not reserve or alter stock levels",
+   "steps": "1. Initial stock: SKU1 on_hand=10. Check on_hand('SKU1') and available('SKU1'). 2. Call create_order('C1', [('SKU1', 5)]). 3. Check on_hand('SKU1') and available('SKU1').",
+   "expected": "on_hand('SKU1') remains 10, available('SKU1') remains 10."
+  },
+  {
+   "id": "TC-2-01",
+   "story": "US2",
+   "ac": "AC2.1",
+   "type": "positive",
+   "title": "get_order returns order matching creation properties",
+   "steps": "1. Create order ORD-0001 with customer 'C1', lines [('SKU1', 2)], priority 'EXPRESS'. 2. Call get_order('ORD-0001').",
+   "expected": "Returns Order with order_id='ORD-0001', customer_id='C1', status='NEW', priority='EXPRESS', lines matching creation."
+  },
+  {
+   "id": "TC-2-02",
+   "story": "US2",
+   "ac": "AC2.2",
+   "type": "negative",
+   "title": "Non-existent order_id raises NotFoundError across all relevant methods",
+   "steps": "Call get_order, quote, allocate, cancel, ship, pick_list, return_items with order_id='ORD-9999'.",
+   "expected": "Every call raises NotFoundError."
+  },
+  {
+   "id": "TC-3-01",
+   "story": "US3",
+   "ac": "AC3.1",
+   "type": "positive",
+   "title": "Quote returns correct subtotal calculation",
+   "steps": "1. Catalog: SKU1 $10.0, SKU2 $20.0. 2. Create order with SKU1 qty 2, SKU2 qty 3. 3. Call quote(order_id).",
+   "expected": "Returns dict with subtotal=80.00, discount=0.00, shipping=9.99, total=89.99."
+  },
+  {
+   "id": "TC-3-02",
+   "story": "US3",
+   "ac": "AC3.2",
+   "type": "boundary",
+   "title": "Bulk discount boundary at line quantity 49 (no discount) vs 50 (10% discount)",
+   "steps": "1. Catalog: SKU1 $10.0. 2. Create Order A with SKU1 qty 49. Call quote(Order A). 3. Create Order B with SKU1 qty 50. Call quote(Order B).",
+   "expected": "Order A: subtotal=490.00, discount=0.00. Order B: subtotal=500.00, discount=50.00."
+  },
+  {
+   "id": "TC-3-03",
+   "story": "US3",
+   "ac": "AC3.3",
+   "type": "boundary",
+   "title": "Free standard shipping threshold boundary at post-discount subtotal 499.99 vs 500.00",
+   "steps": "1. Catalog: SKU1 $1.0. 2. Order A: subtotal - discount = 499.99 (Standard). Call quote(Order A). 3. Order B: subtotal - discount = 500.00 (Standard). Call quote(Order B).",
+   "expected": "Order A shipping=9.99 (total=509.98). Order B shipping=0.00 (total=500.00)."
+  },
+  {
+   "id": "TC-3-04",
+   "story": "US3",
+   "ac": "AC3.4",
+   "type": "positive",
+   "title": "EXPRESS priority shipping surcharge applied under standard and free shipping conditions",
+   "steps": "1. Create Order A (EXPRESS, net subtotal 100.00). Call quote(Order A). 2. Create Order B (EXPRESS, net subtotal 500.00). Call quote(Order B).",
+   "expected": "Order A shipping=24.99 (9.99 + 15.00). Order B shipping=15.00 (0.00 + 15.00)."
+  },
+  {
+   "id": "TC-3-05",
+   "story": "US3",
+   "ac": "AC3.5",
+   "type": "positive",
+   "title": "Quote amounts are correctly rounded to 2 decimal places",
+   "steps": "1. Catalog: SKU1 $12.33. 2. Create order with SKU1 qty 50 (10% discount). 3. Call quote(order_id).",
+   "expected": "subtotal=616.50, discount=61.65, net=554.85, shipping=0.00, total=554.85. All float values in dict rounded to 2 decimal places."
+  },
+  {
+   "id": "TC-3-06",
+   "story": "US3",
+   "ac": "AC3.6",
+   "type": "state",
+   "title": "Quote can be requested in any status without mutating order or stock",
+   "steps": "1. Create order, allocate, ship. 2. Call quote at each stage (NEW, ALLOCATED, SHIPPED).",
+   "expected": "Quote returns identical calculation dict at each stage without altering stock or order state."
+  },
+  {
+   "id": "TC-4-01",
+   "story": "US4",
+   "ac": "AC4.1",
+   "type": "negative",
+   "title": "Allocating an order in ALLOCATED, SHIPPED, or CANCELLED status raises InvalidStateError",
+   "steps": "1. Allocate an order to make it ALLOCATED. Call allocate again. 2. Ship an order, call allocate. 3. Cancel an order, call allocate.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-4-02",
+   "story": "US4",
+   "ac": "AC4.2",
+   "type": "positive",
+   "title": "Full allocation when available stock covers all lines transitions status to ALLOCATED",
+   "steps": "1. Stock: SKU1 on_hand=10, available=10. 2. Order lines: SKU1 qty 4. 3. Call allocate(order_id).",
+   "expected": "Order status becomes 'ALLOCATED'. available('SKU1') drops to 6. on_hand('SKU1') remains 10."
+  },
+  {
+   "id": "TC-4-03",
+   "story": "US4",
+   "ac": "AC4.3",
+   "type": "negative",
+   "title": "Full allocation fails when any line lacks stock, leaving zero reserved and setting BACKORDERED status",
+   "steps": "1. Stock: SKU1 available=10, SKU2 available=2. 2. Order lines: SKU1 qty 5, SKU2 qty 3 (EXPRESS priority). 3. Call allocate(order_id, allow_partial=False).",
+   "expected": "Status becomes 'BACKORDERED'. Line 1 reserved=0, Line 2 reserved=0. available('SKU1') remains 10, available('SKU2') remains 2."
+  },
+  {
+   "id": "TC-4-04",
+   "story": "US4",
+   "ac": "AC4.4",
+   "type": "boundary",
+   "title": "Partial allocation with allow_partial=True reserves min(available, outstanding)",
+   "steps": "1. Stock: SKU1 available=10, SKU2 available=2. 2. Order lines: SKU1 qty 5, SKU2 qty 5. 3. Call allocate(order_id, allow_partial=True).",
+   "expected": "Status becomes 'BACKORDERED'. SKU1 reserved=5 (available drops to 5). SKU2 reserved=2 (available drops to 0)."
+  },
+  {
+   "id": "TC-4-05",
+   "story": "US4",
+   "ac": "AC4.5",
+   "type": "state",
+   "title": "Re-allocating a BACKORDERED order reserves only outstanding quantity until fully allocated",
+   "steps": "1. Order requires SKU1 qty 10. Stock available=4. 2. Call allocate(order_id, allow_partial=True) -> status BACKORDERED, reserved=4, outstanding=6. 3. Restock SKU1 (+6). 4. Call allocate(order_id).",
+   "expected": "Second allocation reserves remaining 6 units. Status becomes 'ALLOCATED', total reserved=10, available drops by 6."
+  },
+  {
+   "id": "TC-4-06",
+   "story": "US4",
+   "ac": "AC4.6",
+   "type": "positive",
+   "title": "line.reserved accurately reflects reserved units per order line",
+   "steps": "1. Allocate order with partial coverage. 2. Inspect line.reserved for each order line.",
+   "expected": "Each OrderLine object in order.lines has reserved set equal to exact units reserved for that SKU."
+  },
+  {
+   "id": "TC-5-01",
+   "story": "US5",
+   "ac": "AC5.1",
+   "type": "positive",
+   "title": "Cancel order from NEW, ALLOCATED, or BACKORDERED status transitions status to CANCELLED",
+   "steps": "1. Create Order 1 (NEW), Order 2 (ALLOCATED), Order 3 (BACKORDERED). 2. Call cancel on each order.",
+   "expected": "All three orders transition to status 'CANCELLED'."
+  },
+  {
+   "id": "TC-5-02",
+   "story": "US5",
+   "ac": "AC5.2",
+   "type": "state",
+   "title": "Cancelling an order releases all stock reservations and resets line reserved to 0",
+   "steps": "1. Stock SKU1 available=10. Allocate order with SKU1 qty 4 -> available=6, line.reserved=4. 2. Call cancel(order_id).",
+   "expected": "Status becomes 'CANCELLED'. line.reserved becomes 0. available('SKU1') rises back to 10. on_hand('SKU1') remains unchanged."
+  },
+  {
+   "id": "TC-5-03",
+   "story": "US5",
+   "ac": "AC5.3",
+   "type": "negative",
+   "title": "Cancelling a SHIPPED or already CANCELLED order raises InvalidStateError",
+   "steps": "1. Ship Order 1, call cancel(Order 1). 2. Cancel Order 2, call cancel(Order 2) again.",
+   "expected": "Both calls raise InvalidStateError."
+  },
+  {
+   "id": "TC-6-01",
+   "story": "US6",
+   "ac": "AC6.1",
+   "type": "negative",
+   "title": "Shipping an order in NEW, BACKORDERED, SHIPPED, or CANCELLED status raises InvalidStateError",
+   "steps": "Test ship(order_id, date.today()) on orders in NEW, BACKORDERED, SHIPPED, and CANCELLED statuses.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-6-02",
+   "story": "US6",
+   "ac": "AC6.2",
+   "type": "state",
+   "title": "Shipping ALLOCATED order decreases on_hand, clears reservations, leaves available unchanged",
+   "steps": "1. Stock: on_hand=10, available=10. Allocate order qty 6 -> on_hand=10, available=4, reserved=6. 2. Call ship(order_id, date(2023, 10, 1)).",
+   "expected": "Status becomes 'SHIPPED', shipped_on=date(2023, 10, 1), line.reserved=0. on_hand drops to 4. available remains 4."
+  },
+  {
+   "id": "TC-7-01",
+   "story": "US7",
+   "ac": "AC7.1",
+   "type": "negative",
+   "title": "Calling pick_list on non-ALLOCATED order raises InvalidStateError",
+   "steps": "Test pick_list(order_id) on orders in status NEW, BACKORDERED, SHIPPED, CANCELLED.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-7-02",
+   "story": "US7",
+   "ac": "AC7.2",
+   "type": "positive",
+   "title": "pick_list returns dictionary rows sorted by catalog zone then bin",
+   "steps": "1. Catalog: SKU1 (Zone 'B', Bin '02'), SKU2 (Zone 'A', Bin '10'), SKU3 (Zone 'A', Bin '01'). 2. Allocate order containing SKU1, SKU2, SKU3. 3. Call pick_list(order_id).",
+   "expected": "Returns list of dicts ordered: [SKU3 (Zone A, Bin 01), SKU2 (Zone A, Bin 10), SKU1 (Zone B, Bin 02)]. Each dict contains keys 'sku', 'zone', 'bin', 'qty'."
+  },
+  {
+   "id": "TC-8-01",
+   "story": "US8",
+   "ac": "AC8.1",
+   "type": "negative",
+   "title": "return_items on non-SHIPPED order raises InvalidStateError",
+   "steps": "Test return_items(order_id, 'SKU1', 1, date.today()) on orders in NEW, ALLOCATED, BACKORDERED, CANCELLED status.",
+   "expected": "Every call raises InvalidStateError."
+  },
+  {
+   "id": "TC-8-02",
+   "story": "US8",
+   "ac": "AC8.2",
+   "type": "boundary",
+   "title": "Return date window boundaries: day 30 allowed, day 31 rejected, date prior to shipped_on rejected",
+   "steps": "1. Order shipped on 2023-10-01. 2. Call return_items with return_date=2023-09-30 (before ship date). 3. Call return_items with return_date=2023-10-31 (day 30). 4. Call return_items with return_date=2023-11-01 (day 31).",
+   "expected": "Step 2 raises ValidationError. Step 3 succeeds. Step 4 raises InvalidStateError."
+  },
+  {
+   "id": "TC-8-03",
+   "story": "US8",
+   "ac": "AC8.3",
+   "type": "negative",
+   "title": "return_items validation: unknown order SKU, qty < 1, non-int qty, and qty exceeding remaining shipped units raise ValidationError",
+   "steps": "1. Shipped order has SKU1 (qty 5). 2. Test return_items with SKU='SKU_NOT_ON_ORDER'. 3. Test return_items with qty=0, qty=-1, qty=1.5. 4. Test return_items with qty=6.",
+   "expected": "Every call raises ValidationError."
+  },
+  {
+   "id": "TC-8-04",
+   "story": "US8",
+   "ac": "AC8.4",
+   "type": "state",
+   "title": "Returned items increase both on_hand and available inventory levels",
+   "steps": "1. Initial stock post-ship: SKU1 on_hand=4, available=4. 2. Call return_items(order_id, 'SKU1', 2, valid_date).",
+   "expected": "on_hand('SKU1') increases to 6, available('SKU1') increases to 6."
+  },
+  {
+   "id": "TC-8-05",
+   "story": "US8",
+   "ac": "AC8.5",
+   "type": "positive",
+   "title": "Refund calculation applies 10% discount if original order line qty >= 50 and ignores shipping",
+   "steps": "1. Order shipped with line SKU1 (qty 50, price $10.0, net line price $9.0/unit) and shipping paid. 2. Call return_items(order_id, 'SKU1', 5, valid_date).",
+   "expected": "Returns refund amount of 45.00 (5 * $10.0 * 0.90). Shipping is not included in refund."
+  },
+  {
+   "id": "TC-8-06",
+   "story": "US8",
+   "ac": "AC8.6",
+   "type": "negative",
+   "title": "return_items strict check order precedence: status > dates > SKU > quantity",
+   "steps": "1. Call return_items on NEW order with invalid date, bad SKU, bad qty -> expect InvalidStateError. 2. Call on SHIPPED order with return_date < shipped_on, bad SKU, bad qty -> expect ValidationError (date check). 3. Call on SHIPPED order with valid date, bad SKU, bad qty -> expect ValidationError (SKU check).",
+   "expected": "Step 1 fails with InvalidStateError (status check first). Step 2 fails with ValidationError on date. Step 3 fails with ValidationError on SKU."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "tests": 77,
+   "passed": 69,
+   "failed": 8,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [
+    "test_us3.py"
+   ],
+   "critic_calls": 5
+  },
+  {
+   "round": 1,
+   "tests": 77,
+   "passed": 70,
+   "failed": 7,
+   "file_errors": 0,
+   "timed_out": false,
+   "repaired": [],
+   "critic_calls": 0
+  }
+ ],
+ "verdicts": {
+  "test_us1.py::test_ac1_3_invalid_qty_raises_validation_error": {
+   "test": "test_ac1_3_invalid_qty_raises_validation_error",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC1.3",
+   "expected": "create_order raises ValidationError when passed line quantity 0, as qty must be an int >= 1.",
+   "actual": "create_order accepted a line quantity of 0 without raising ValidationError.",
+   "severity": "high",
+   "reason": "AC1.3 explicitly states every quantity must be an int >= 1 (otherwise raising ValidationError), but the service allowed qty=0."
+  },
+  "test_us3.py::test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent": {
+   "test": "test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.2",
+   "expected": "discount of 50.00 for line qty 50 (10% of 500.00)",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.2 states that a line with qty >= 50 gets 10% off that line's amount, but the service returned a discount of 0.0."
+  },
+  "test_us3.py::test_ac3_2_bulk_discount_multiple_lines_summed": {
+   "test": "test_ac3_2_bulk_discount_multiple_lines_summed",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.2",
+   "expected": "discount of 50.00 for the qualifying line with qty 50",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.2 requires summing discounts for all lines with qty >= 50. The service failed to apply the 10% discount to SKU1."
+  },
+  "test_us3.py::test_ac3_3_free_shipping_threshold_boundary_below_and_at_500": {
+   "test": "test_ac3_3_free_shipping_threshold_boundary_below_and_at_500",
+   "verdict": "TEST_BUG",
+   "ac": "AC3.2",
+   "expected": "quote_below['discount'] to be 50.00 because line quantities 499 and 99 are both >= 50",
+   "actual": "50.0",
+   "severity": "medium",
+   "reason": "The test setup used line quantities of 499 and 99, which both qualify for a 10% bulk discount under AC3.2. Expecting 0.00 discount contradicts AC3.2.",
+   "fix": "To test subtotal 499.99 without bulk discount, ensure all line quantities in the order are strictly less than 50 (e.g. use pricing/qty combinations where each line qty < 50)."
+  },
+  "test_us3.py::test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount": {
+   "test": "test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.3",
+   "expected": "shipping of 9.99 because subtotal minus discount is 486.00 (< 500.00)",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.3 explicitly specifies that the free shipping threshold uses the amount after the bulk discount (540.00 - 54.00 = 486.00). The service improperly evaluated free shipping against the raw subtotal."
+  },
+  "test_us4.py::test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered": {
+   "test": "test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC4.3",
+   "expected": "No units should be reserved for any line (lines[0].reserved == 0) when allow_partial=False and at least one line cannot be fully covered",
+   "actual": "lines[0].reserved was 5 because the service partially reserved stock for SKU-1 before checking/failing SKU-2",
+   "severity": "high",
+   "reason": "AC4.3 specifies that if any line cannot be fully covered when allow_partial=False, nothing is reserved across the entire order."
+  },
+  "test_us5.py::test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved": {
+   "test": "test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC5.2",
+   "expected": "Cancelling an order sets line.reserved to 0 for all order lines on the returned order object.",
+   "actual": "cancelled_order.lines[0].reserved remained 4 after calling cancel().",
+   "severity": "high",
+   "reason": "AC5.2 explicitly specifies that cancelling releases every reservation of the order and each line.reserved becomes 0."
+  },
+  "test_us8.py::test_ac8_2_return_date_window_boundaries": {
+   "test": "test_ac8_2_return_date_window_boundaries",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC8.2",
+   "expected": "return_items is accepted on day 30 after shipped_on and returns a refund of 10.00",
+   "actual": "return_items raised InvalidStateError('return window has closed') on day 30",
+   "severity": "high",
+   "reason": "AC8.2 explicitly states that returns are accepted up to and including 30 days after shipped_on (day 30 is accepted), but the implementation rejects day 30 with InvalidStateError."
+  }
+ },
+ "verdict_log": [
+  {
+   "test": "test_ac1_3_invalid_qty_raises_validation_error",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC1.3",
+   "expected": "create_order raises ValidationError when passed line quantity 0, as qty must be an int >= 1.",
+   "actual": "create_order accepted a line quantity of 0 without raising ValidationError.",
+   "severity": "high",
+   "reason": "AC1.3 explicitly states every quantity must be an int >= 1 (otherwise raising ValidationError), but the service allowed qty=0.",
+   "key": "test_us1.py::test_ac1_3_invalid_qty_raises_validation_error",
+   "round": 0
+  },
+  {
+   "test": "test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.2",
+   "expected": "discount of 50.00 for line qty 50 (10% of 500.00)",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.2 states that a line with qty >= 50 gets 10% off that line's amount, but the service returned a discount of 0.0.",
+   "key": "test_us3.py::test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent",
+   "round": 0
+  },
+  {
+   "test": "test_ac3_2_bulk_discount_multiple_lines_summed",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.2",
+   "expected": "discount of 50.00 for the qualifying line with qty 50",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.2 requires summing discounts for all lines with qty >= 50. The service failed to apply the 10% discount to SKU1.",
+   "key": "test_us3.py::test_ac3_2_bulk_discount_multiple_lines_summed",
+   "round": 0
+  },
+  {
+   "test": "test_ac3_3_free_shipping_threshold_boundary_below_and_at_500",
+   "verdict": "TEST_BUG",
+   "ac": "AC3.2",
+   "expected": "quote_below['discount'] to be 50.00 because line quantities 499 and 99 are both >= 50",
+   "actual": "50.0",
+   "severity": "medium",
+   "reason": "The test setup used line quantities of 499 and 99, which both qualify for a 10% bulk discount under AC3.2. Expecting 0.00 discount contradicts AC3.2.",
+   "fix": "To test subtotal 499.99 without bulk discount, ensure all line quantities in the order are strictly less than 50 (e.g. use pricing/qty combinations where each line qty < 50).",
+   "key": "test_us3.py::test_ac3_3_free_shipping_threshold_boundary_below_and_at_500",
+   "round": 0
+  },
+  {
+   "test": "test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC3.3",
+   "expected": "shipping of 9.99 because subtotal minus discount is 486.00 (< 500.00)",
+   "actual": "0.0",
+   "severity": "high",
+   "reason": "AC3.3 explicitly specifies that the free shipping threshold uses the amount after the bulk discount (540.00 - 54.00 = 486.00). The service improperly evaluated free shipping against the raw subtotal.",
+   "key": "test_us3.py::test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount",
+   "round": 0
+  },
+  {
+   "test": "test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC4.3",
+   "expected": "No units should be reserved for any line (lines[0].reserved == 0) when allow_partial=False and at least one line cannot be fully covered",
+   "actual": "lines[0].reserved was 5 because the service partially reserved stock for SKU-1 before checking/failing SKU-2",
+   "severity": "high",
+   "reason": "AC4.3 specifies that if any line cannot be fully covered when allow_partial=False, nothing is reserved across the entire order.",
+   "key": "test_us4.py::test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered",
+   "round": 0
+  },
+  {
+   "test": "test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC5.2",
+   "expected": "Cancelling an order sets line.reserved to 0 for all order lines on the returned order object.",
+   "actual": "cancelled_order.lines[0].reserved remained 4 after calling cancel().",
+   "severity": "high",
+   "reason": "AC5.2 explicitly specifies that cancelling releases every reservation of the order and each line.reserved becomes 0.",
+   "key": "test_us5.py::test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved",
+   "round": 0
+  },
+  {
+   "test": "test_ac8_2_return_date_window_boundaries",
+   "verdict": "PRODUCT_BUG",
+   "ac": "AC8.2",
+   "expected": "return_items is accepted on day 30 after shipped_on and returns a refund of 10.00",
+   "actual": "return_items raised InvalidStateError('return window has closed') on day 30",
+   "severity": "high",
+   "reason": "AC8.2 explicitly states that returns are accepted up to and including 30 days after shipped_on (day 30 is accepted), but the implementation rejects day 30 with InvalidStateError.",
+   "key": "test_us8.py::test_ac8_2_return_date_window_boundaries",
+   "round": 0
+  }
+ ],
+ "frozen": {
+  "test_us1.py": {
+   "test_ac1_3_invalid_qty_raises_validation_error": "@pytest.mark.parametrize(\"invalid_qty\", [0, -5, 2.5, True, False])\ndef test_ac1_3_invalid_qty_raises_validation_error(service: OrderService, invalid_qty: object) -> None:\n    with pytest.raises(ValidationError):\n        service.create_order(\"CUST1\", [(\"SKU1\", invalid_qty)])  # type: ignore[arg-type]\n"
+  },
+  "test_us3.py": {
+   "test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent": "def test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent(service: OrderService):\n    \"\"\"AC3.2: Line with qty 49 gets 0 discount; line with qty 50 gets 10% discount.\"\"\"\n    order_49 = service.create_order(\"CUST-1\", [(\"SKU1\", 49)])\n    quote_49 = service.quote(order_49.order_id)\n    assert quote_49[\"subtotal\"] == pytest.approx(490.00)\n    assert quote_49[\"discount\"] == pytest.approx(0.00)\n    assert quote_49[\"shipping\"] == pytest.approx(9.99)\n    assert quote_49[\"total\"] == pytest.approx(499.99)\n\n    order_50 = service.create_order(\"CUST-1\", [(\"SKU1\", 50)])\n    quote_50 = service.quote(order_50.order_id)\n    assert quote_50[\"subtotal\"] == pytest.approx(500.00)\n    assert quote_50[\"discount\"] == pytest.approx(50.00)\n    assert quote_50[\"shipping\"] == pytest.approx(9.99)\n    assert quote_50[\"total\"] == pytest.approx(459.99)\n",
+   "test_ac3_2_bulk_discount_multiple_lines_summed": "def test_ac3_2_bulk_discount_multiple_lines_summed(service: OrderService):\n    \"\"\"AC3.2: Bulk discount only applies to lines with qty >= 50 and sums line discounts.\"\"\"\n    order = service.create_order(\"CUST-1\", [(\"SKU1\", 50), (\"SKU2\", 3)])\n    result = service.quote(order.order_id)\n\n    # Line 1: 50 * 10.0 = 500.00, discount = 50.00\n    # Line 2: 3 * 20.0 = 60.00, discount = 0.00\n    # Subtotal = 560.00, discount = 50.00, net = 510.00 >= 500.00 -> free shipping\n    assert result[\"subtotal\"] == pytest.approx(560.00)\n    assert result[\"discount\"] == pytest.approx(50.00)\n    assert result[\"shipping\"] == pytest.approx(0.00)\n    assert result[\"total\"] == pytest.approx(510.00)\n",
+   "test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount": "def test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount(service: OrderService):\n    \"\"\"AC3.3: Shipping threshold evaluation uses subtotal AFTER bulk discount.\"\"\"\n    # Raw subtotal 540.00, bulk discount 54.00 -> Net subtotal 486.00 (< 500.00)\n    order = service.create_order(\"CUST-1\", [(\"SKU1\", 54)])\n    result = service.quote(order.order_id)\n\n    assert result[\"subtotal\"] == pytest.approx(540.00)\n    assert result[\"discount\"] == pytest.approx(54.00)\n    assert result[\"shipping\"] == pytest.approx(9.99)\n    assert result[\"total\"] == pytest.approx(495.99)\n"
+  },
+  "test_us4.py": {
+   "test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered": "def test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered(service: OrderService):\n    order = service.create_order(\"C1\", [(\"SKU-1\", 5), (\"SKU-2\", 3)], priority=\"EXPRESS\")\n    updated_order = service.allocate(order.order_id, allow_partial=False)\n\n    assert updated_order.status == \"BACKORDERED\"\n    assert service.get_order(order.order_id).status == \"BACKORDERED\"\n    assert updated_order.lines[0].sku == \"SKU-1\"\n    assert updated_order.lines[0].reserved == 0\n    assert updated_order.lines[1].sku == \"SKU-2\"\n    assert updated_order.lines[1].reserved == 0\n    assert service.available(\"SKU-1\") == 10\n    assert service.available(\"SKU-2\") == 2\n"
+  },
+  "test_us5.py": {
+   "test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved": "def test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved(service):\n    order = service.create_order(\n        customer_id=\"CUST1\",\n        lines=[(\"SKU1\", 4), (\"SKU2\", 3)],\n    )\n    service.allocate(order.order_id)\n\n    assert service.available(\"SKU1\") == 6\n    assert service.available(\"SKU2\") == 2\n    assert service.on_hand(\"SKU1\") == 10\n    assert service.on_hand(\"SKU2\") == 5\n\n    cancelled_order = service.cancel(order.order_id)\n\n    assert cancelled_order.status == \"CANCELLED\"\n    assert cancelled_order.lines[0].reserved == 0\n    assert cancelled_order.lines[1].reserved == 0\n\n    saved_order = service.get_order(order.order_id)\n    assert saved_order.lines[0].reserved == 0\n    assert saved_order.lines[1].reserved == 0\n\n    assert service.available(\"SKU1\") == 10\n    assert service.available(\"SKU2\") == 5\n    assert service.on_hand(\"SKU1\") == 10\n    assert service.on_hand(\"SKU2\") == 5\n"
+  },
+  "test_us8.py": {
+   "test_ac8_2_return_date_window_boundaries": "def test_ac8_2_return_date_window_boundaries(service: OrderService) -> None:\n    ship_date = date(2023, 10, 1)\n    order = service.create_order(\"C1\", [(\"SKU1\", 10)])\n    service.allocate(order.order_id)\n    service.ship(order.order_id, ship_date)\n\n    before_ship_date = date(2023, 9, 30)\n    with pytest.raises(ValidationError):\n        service.return_items(order.order_id, \"SKU1\", 1, before_ship_date)\n\n    day_0 = ship_date\n    refund0 = service.return_items(order.order_id, \"SKU1\", 1, day_0)\n    assert refund0 == pytest.approx(10.00)\n\n    day_30 = ship_date + timedelta(days=30)\n    refund30 = service.return_items(order.order_id, \"SKU1\", 1, day_30)\n    assert refund30 == pytest.approx(10.00)\n\n    day_31 = ship_date + timedelta(days=31)\n    with pytest.raises(InvalidStateError):\n        service.return_items(order.order_id, \"SKU1\", 1, day_31)\n"
+  }
+ },
+ "restores": 0,
+ "bug_reports": [
+  {
+   "ac": "AC1.3",
+   "severity": "high",
+   "tests": [
+    "test_us1.py::test_ac1_3_invalid_qty_raises_validation_error"
+   ],
+   "expected": "create_order raises ValidationError when passed line quantity 0, as qty must be an int >= 1.",
+   "actual": "create_order accepted a line quantity of 0 without raising ValidationError.",
+   "reason": "AC1.3 explicitly states every quantity must be an int >= 1 (otherwise raising ValidationError), but the service allowed qty=0.",
+   "evidence": "test_us1.py:66: in test_ac1_3_invalid_qty_raises_validation_error\n    with pytest.raises(ValidationError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValidationError",
+   "true_bugs": [
+    "B6"
+   ]
+  },
+  {
+   "ac": "AC3.2",
+   "severity": "high",
+   "tests": [
+    "test_us3.py::test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent",
+    "test_us3.py::test_ac3_2_bulk_discount_multiple_lines_summed"
+   ],
+   "expected": "discount of 50.00 for line qty 50 (10% of 500.00)",
+   "actual": "0.0",
+   "reason": "AC3.2 states that a line with qty >= 50 gets 10% off that line's amount, but the service returned a discount of 0.0.",
+   "evidence": "test_us3.py:57: in test_ac3_2_bulk_discount_qty_49_no_discount_qty_50_gets_ten_percent\n    assert quote_50[\"discount\"] == pytest.approx(50.00)\nE   assert 0.0 == 50.0 \u00b1 5.0e-05\nE     \nE     comparison failed\nE     Obtained: 0.0\nE     Expected: 50.0 \u00b1 5.0e-05",
+   "true_bugs": [
+    "B1",
+    "B2"
+   ]
+  },
+  {
+   "ac": "AC3.3",
+   "severity": "high",
+   "tests": [
+    "test_us3.py::test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount"
+   ],
+   "expected": "shipping of 9.99 because subtotal minus discount is 486.00 (< 500.00)",
+   "actual": "0.0",
+   "reason": "AC3.3 explicitly specifies that the free shipping threshold uses the amount after the bulk discount (540.00 - 54.00 = 486.00). The service improperly evaluated free shipping against the raw subtotal.",
+   "evidence": "test_us3.py:104: in test_ac3_3_free_shipping_threshold_calculated_after_bulk_discount\n    assert result[\"shipping\"] == pytest.approx(9.99)\nE   assert 0.0 == 9.99 \u00b1 1.0e-05\nE     \nE     comparison failed\nE     Obtained: 0.0\nE     Expected: 9.99 \u00b1 1.0e-05",
+   "true_bugs": [
+    "B2"
+   ]
+  },
+  {
+   "ac": "AC4.3",
+   "severity": "high",
+   "tests": [
+    "test_us4.py::test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered"
+   ],
+   "expected": "No units should be reserved for any line (lines[0].reserved == 0) when allow_partial=False and at least one line cannot be fully covered",
+   "actual": "lines[0].reserved was 5 because the service partially reserved stock for SKU-1 before checking/failing SKU-2",
+   "reason": "AC4.3 specifies that if any line cannot be fully covered when allow_partial=False, nothing is reserved across the entire order.",
+   "evidence": "test_us4.py:77: in test_ac4_3_full_allocation_failure_reserves_nothing_sets_backordered\n    assert updated_order.lines[0].reserved == 0\nE   AssertionError: assert 5 == 0\nE    +  where 5 = OrderLine(sku='SKU-1', qty=5, unit_price=10.0, reserved=5, returned=0).reserved",
+   "true_bugs": [
+    "B3"
+   ]
+  },
+  {
+   "ac": "AC5.2",
+   "severity": "high",
+   "tests": [
+    "test_us5.py::test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved"
+   ],
+   "expected": "Cancelling an order sets line.reserved to 0 for all order lines on the returned order object.",
+   "actual": "cancelled_order.lines[0].reserved remained 4 after calling cancel().",
+   "reason": "AC5.2 explicitly specifies that cancelling releases every reservation of the order and each line.reserved becomes 0.",
+   "evidence": "test_us5.py:67: in test_ac5_2_cancel_allocated_order_releases_reservations_and_resets_line_reserved\n    assert cancelled_order.lines[0].reserved == 0\nE   AssertionError: assert 4 == 0\nE    +  where 4 = OrderLine(sku='SKU1', qty=4, unit_price=10.0, reserved=4, returned=0).reserved",
+   "true_bugs": [
+    "B4"
+   ]
+  },
+  {
+   "ac": "AC8.2",
+   "severity": "high",
+   "tests": [
+    "test_us8.py::test_ac8_2_return_date_window_boundaries"
+   ],
+   "expected": "return_items is accepted on day 30 after shipped_on and returns a refund of 10.00",
+   "actual": "return_items raised InvalidStateError('return window has closed') on day 30",
+   "reason": "AC8.2 explicitly states that returns are accepted up to and including 30 days after shipped_on (day 30 is accepted), but the implementation rejects day 30 with InvalidStateError.",
+   "evidence": "test_us8.py:61: in test_ac8_2_return_date_window_boundaries\n    refund30 = service.return_items(order.order_id, \"SKU1\", 1, day_30)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\norders.py:195: in return_items\n    raise InvalidStateError(\"return window has closed\")\nE   orders.InvalidStateError: return window has closed",
+   "true_bugs": [
+    "B5"
+   ]
+  }
+ ],
+ "final_result": {
+  "round": 1,
+  "tests": 77,
+  "passed": 70,
+  "failed": 7,
+  "file_errors": 0,
+  "timed_out": false,
+  "repaired": [],
+  "critic_calls": 0
+ }
+}
